@@ -1,112 +1,856 @@
-import { useMemo, useRef, useState } from "react";
-import { Bell, Bookmark, BookOpen, Compass, Heart, Home, ImagePlus, MessageCircle, MoreHorizontal, Music2, Plus, Search, Send, SlidersHorizontal, Sparkles, UserRound, X, Play, Clock3, Film, PenLine, Camera, Palette, Headphones, ChevronRight } from "lucide-react";
 
-type Medium = "Art" | "Music" | "Video" | "Writing" | "Photography";
-type Format = "short" | "long";
-type FeedMode = "Discover" | "Explore" | "Following";
+import { useMemo, useRef, useState } from 'react'
+import {
+  Aperture, AudioLines, BookOpen, Bookmark, Camera, Check, ChevronDown,
+  Clapperboard, Compass, Feather, Heart, Image, LayoutGrid, Menu,
+  Music2, Palette, Plus, Search, Send, SlidersHorizontal, Sparkles,
+  Video, X
+} from 'lucide-react'
+
+type ArtForm =
+  | 'All forms'
+  | 'Visual art'
+  | 'Music'
+  | 'Photography'
+  | 'Film & video'
+  | 'Writing'
+  | 'Design'
+  | 'Dance & performance'
+  | 'Craft'
+
+type WorkLength = 'Short-form' | 'Long-form'
+
 type Post = {
-  id: number; name: string; handle: string; initials: string; medium: Medium;
-  format: Format; title: string; description: string; image: string;
-  likes: number; comments: number; time: string; duration?: string; tag: string;
-};
+  id: number
+  creator: string
+  handle: string
+  form: Exclude<ArtForm, 'All forms'>
+  title: string
+  description: string
+  length: WorkLength
+  time: string
+  image: string
+  likes: number
+  tags: string[]
+  following?: boolean
+}
+
+const forms: {
+  name: ArtForm
+  icon: typeof Palette
+  note: string
+}[] = [
+  { name: 'All forms', icon: LayoutGrid, note: 'Every discipline' },
+  { name: 'Visual art', icon: Palette, note: 'Painting, drawing, illustration' },
+  { name: 'Music', icon: Music2, note: 'Songs, scores, sound' },
+  { name: 'Photography', icon: Camera, note: 'Portrait, street, documentary' },
+  { name: 'Film & video', icon: Clapperboard, note: 'Cinema, animation, video essays' },
+  { name: 'Writing', icon: Feather, note: 'Fiction, poetry, essays' },
+  { name: 'Design', icon: Aperture, note: 'Graphic, product, fashion, UI' },
+  { name: 'Dance & performance', icon: AudioLines, note: 'Movement, theatre, live work' },
+  { name: 'Craft', icon: Image, note: 'Ceramics, textiles, handmade' },
+]
 
 const initialPosts: Post[] = [
- {id:1,name:"Mira Sen",handle:"@mirasen.art",initials:"MS",medium:"Art",format:"long",title:"The quiet geometry of morning",description:"A collection of mixed-media studies about warm light, memory and the spaces we inhabit. Twelve pieces from an ongoing visual diary.",image:"https://images.unsplash.com/photo-1579783902614-a3fb3927b6a5?w=1200&q=85",likes:284,comments:32,time:"2 hours ago",tag:"VISUAL COLLECTION"},
- {id:2,name:"Arjun Mehta",handle:"@arjunmakesmusic",initials:"AM",medium:"Music",format:"short",title:"Midnight guitar sketch",description:"A small late-night idea. Looking for a vocalist to build this into a full track. Headphones recommended.",image:"https://images.unsplash.com/photo-1516280440614-37939bbacd81?w=1200&q=85",likes:196,comments:18,time:"4 hours ago",duration:"0:38",tag:"AUDIO PREVIEW"},
- {id:3,name:"Noah Williams",handle:"@noah.frames",initials:"NW",medium:"Photography",format:"long",title:"After the rain — a city photo essay",description:"The city has its own kind of poetry after the rain. A 16-frame walk through familiar streets, seen differently.",image:"https://images.unsplash.com/photo-1519608487953-e999c86e7455?w=1200&q=85",likes:412,comments:47,time:"Yesterday",tag:"PHOTO ESSAY"},
- {id:4,name:"Leila Rahman",handle:"@leilawrites",initials:"LR",medium:"Writing",format:"long",title:"The last train home",description:"A short story about distance, the small rituals of returning, and a city that never quite sleeps. Approx. 12 min read.",image:"https://images.unsplash.com/photo-1455390582262-044cdea?w=1200&q=85",likes:153,comments:21,time:"Yesterday",duration:"12 min read",tag:"SHORT STORY"},
- {id:5,name:"Jules Laurent",handle:"@julesmakesfilms",initials:"JL",medium:"Video",format:"short",title:"A little light study",description:"Thirty seconds of colour, movement and a melody I can't get out of my head.",image:"https://images.unsplash.com/photo-1485846234645-a62644f84728?w=1200&q=85",likes:328,comments:26,time:"Yesterday",duration:"0:29",tag:"SHORT FILM"},
- {id:6,name:"Sara Roy",handle:"@saradraws",initials:"SR",medium:"Art",format:"short",title:"Character sketch: the wanderer",description:"A quick character exploration from a larger illustrated story I'm developing.",image:"https://images.unsplash.com/photo-1513364776144-60967b0f800f?w=1200&q=85",likes:119,comments:14,time:"2 days ago",tag:"SKETCH"}
-];
+  {
+    id: 1,
+    creator: 'Mira Sen',
+    handle: '@mirasen',
+    form: 'Visual art',
+    title: 'The quiet geometry of rain',
+    description: 'Acrylic and graphite study of monsoon light, built slowly in layers.',
+    length: 'Long-form',
+    time: '8 min read',
+    image: 'https://images.unsplash.com/photo-1541961017774-22349e4a1262?auto=format&fit=crop&w=1200&q=85',
+    likes: 248,
+    tags: ['painting', 'process'],
+    following: true,
+  },
+  {
+    id: 2,
+    creator: 'Arjun Dey',
+    handle: '@arjundeymusic',
+    form: 'Music',
+    title: 'A room with no clocks',
+    description: 'A 40-second piano sketch. An idea for a larger ambient composition.',
+    length: 'Short-form',
+    time: '0:40',
+    image: 'https://images.unsplash.com/photo-1510915361894-db8b60106cb1?auto=format&fit=crop&w=1200&q=85',
+    likes: 186,
+    tags: ['piano', 'ambient'],
+  },
+  {
+    id: 3,
+    creator: 'Nadia Rahman',
+    handle: '@nadiaframes',
+    form: 'Photography',
+    title: 'After the last tram',
+    description: 'A small photographic essay about the city just after the rain.',
+    length: 'Long-form',
+    time: '12 photographs',
+    image: 'https://images.unsplash.com/photo-1519608487953-e999c86e7455?auto=format&fit=crop&w=1200&q=85',
+    likes: 392,
+    tags: ['street', 'kolkata'],
+    following: true,
+  },
+  {
+    id: 4,
+    creator: 'Theo Martins',
+    handle: '@theomakesfilms',
+    form: 'Film & video',
+    title: 'Small rituals, big mornings',
+    description: 'A short observational film about the little routines that shape a day.',
+    length: 'Short-form',
+    time: '1:24',
+    image: 'https://images.unsplash.com/photo-1485846234645-a62644f84728?auto=format&fit=crop&w=1200&q=85',
+    likes: 517,
+    tags: ['short film', 'documentary'],
+  },
+  {
+    id: 5,
+    creator: 'Ishita Bose',
+    handle: '@ishitawrites',
+    form: 'Writing',
+    title: 'Letters to a disappearing river',
+    description: 'An excerpt from an ongoing collection of linked short stories.',
+    length: 'Long-form',
+    time: '6 min read',
+    image: 'https://images.unsplash.com/photo-1455390582262-044c593a2770?auto=format&fit=crop&w=1200&q=85',
+    likes: 129,
+    tags: ['fiction', 'literature'],
+  },
+  {
+    id: 6,
+    creator: 'Leo Park',
+    handle: '@leoparkdesign',
+    form: 'Design',
+    title: 'A typeface for forgotten signs',
+    description: 'Early specimens from a display type experiment inspired by old shopfronts.',
+    length: 'Short-form',
+    time: '6 slides',
+    image: 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=1200&q=85',
+    likes: 204,
+    tags: ['typography', 'graphic design'],
+  },
+  {
+    id: 7,
+    creator: 'Amara Okafor',
+    handle: '@amarainmotion',
+    form: 'Dance & performance',
+    title: 'Body / city / rhythm',
+    description: 'A movement study filmed in an empty rehearsal room.',
+    length: 'Short-form',
+    time: '0:58',
+    image: 'https://images.unsplash.com/photo-1504609813442-a8924e83f76e?auto=format&fit=crop&w=1200&q=85',
+    likes: 311,
+    tags: ['movement', 'contemporary'],
+  },
+  {
+    id: 8,
+    creator: 'Rafiq Ali',
+    handle: '@rafiqatwork',
+    form: 'Craft',
+    title: 'Clay remembers the hand',
+    description: 'A collection of small stoneware vessels and notes from the kiln.',
+    length: 'Long-form',
+    time: '9 objects',
+    image: 'https://images.unsplash.com/photo-1578749556568-bc2c40e68b61?auto=format&fit=crop&w=1200&q=85',
+    likes: 167,
+    tags: ['ceramics', 'process'],
+  },
+]
 
-const modes: FeedMode[] = ["Discover","Explore","Following"];
-const media: Medium[] = ["Art","Music","Video","Writing","Photography"];
+const formCopy: Record<
+  Exclude<ArtForm, 'All forms'>,
+  { prompt: string; formats: string }
+> = {
+  'Visual art': {
+    prompt: 'Share a painting, drawing, illustration, sculpture or art process.',
+    formats: 'Artwork · Series · Sketchbook · Process',
+  },
+  Music: {
+    prompt: 'Share a song, composition, performance, demo or sound experiment.',
+    formats: 'Track · Album · Demo · Live session · Score',
+  },
+  Photography: {
+    prompt: 'Share a photograph, photo story, documentary series or contact sheet.',
+    formats: 'Single image · Photo essay · Series · Project',
+  },
+  'Film & video': {
+    prompt: 'Share a film, animation, video essay, scene or behind-the-scenes work.',
+    formats: 'Clip · Short film · Feature · Series · Video essay',
+  },
+  Writing: {
+    prompt: 'Share a poem, story, essay, chapter, script or literary collection.',
+    formats: 'Poem · Flash fiction · Story · Essay · Serial',
+  },
+  Design: {
+    prompt: 'Share graphic, product, fashion, interaction or spatial design work.',
+    formats: 'Concept · Case study · Prototype · Collection',
+  },
+  'Dance & performance': {
+    prompt: 'Share choreography, rehearsal, theatre, movement or a live performance.',
+    formats: 'Performance clip · Choreography · Rehearsal · Full work',
+  },
+  Craft: {
+    prompt: 'Share ceramics, textiles, jewellery, woodworking or other handmade work.',
+    formats: 'Object · Collection · Process · Tutorial',
+  },
+}
 
 function App() {
- const [posts,setPosts]=useState<Post[]>(initialPosts);
- const [mode,setMode]=useState<FeedMode>("Discover");
- const [format,setFormat]=useState<"all"|Format>("all");
- const [medium,setMedium]=useState<"All"|Medium>("All");
- const [query,setQuery]=useState("");
- const [liked,setLiked]=useState<number[]>([]);
- const [saved,setSaved]=useState<number[]>([]);
- const [composer,setComposer]=useState(false);
- const [title,setTitle]=useState("");
- const [description,setDescription]=useState("");
- const [newMedium,setNewMedium]=useState<Medium>("Art");
- const [newFormat,setNewFormat]=useState<Format>("short");
- const [duration,setDuration]=useState("");
- const [imageUrl,setImageUrl]=useState("");
- const [fileName,setFileName]=useState("");
- const fileRef=useRef<HTMLInputElement>(null);
+  const [activeForm, setActiveForm] = useState<ArtForm>('All forms')
+  const [tab, setTab] = useState<'Discover' | 'Explore' | 'Following'>('Discover')
+  const [length, setLength] = useState<'All lengths' | WorkLength>('All lengths')
+  const [search, setSearch] = useState('')
+  const [liked, setLiked] = useState<number[]>([])
+  const [saved, setSaved] = useState<number[]>([])
+  const [posts, setPosts] = useState(initialPosts)
+  const [studioOpen, setStudioOpen] = useState(false)
+  const [mobileMenu, setMobileMenu] = useState(false)
 
- const visible=useMemo(()=>posts.filter(p=>{
-   const matchesMode=mode!=="Following" || [1,3,4].includes(p.id);
-   const matchesFormat=format==="all" || p.format===format;
-   const matchesMedium=medium==="All" || p.medium===medium;
-   const text=`${p.name} ${p.handle} ${p.title} ${p.description} ${p.medium}`.toLowerCase();
-   return matchesMode&&matchesFormat&&matchesMedium&&text.includes(query.toLowerCase());
- }),[posts,mode,format,medium,query]);
+  const [form, setForm] = useState<Exclude<ArtForm, 'All forms'>>('Visual art')
+  const [workLength, setWorkLength] = useState<WorkLength>('Short-form')
+  const [title, setTitle] = useState('')
+  const [description, setDescription] = useState('')
+  const [workType, setWorkType] = useState('')
+  const [fileName, setFileName] = useState('')
+  const [preview, setPreview] = useState('')
 
- function toggle(setter:React.Dispatch<React.SetStateAction<number[]>>,id:number){
-   setter(current=>current.includes(id)?current.filter(x=>x!==id):[...current,id]);
- }
- function chooseFile(file?:File){
-   if(!file)return;
-   const allowed=file.type.startsWith("image/")||file.type.startsWith("video/")||file.type.startsWith("audio/");
-   if(!allowed){alert("Choose an image, audio or video file.");return;}
-   if(imageUrl.startsWith("blob:"))URL.revokeObjectURL(imageUrl);
-   setImageUrl(URL.createObjectURL(file));setFileName(file.name);
- }
- function publish(){
-   if(!title.trim()||!description.trim()||!imageUrl)return;
-   const post:Post={id:Date.now(),name:"You",handle:"@yourcreativehandle",initials:"YO",medium:newMedium,format:newFormat,title:title.trim(),description:description.trim(),image:imageUrl,likes:0,comments:0,time:"Just now",duration:newFormat==="long"?(duration||"Full work"):(duration||undefined),tag:newFormat==="short"?"SHORT-FORM CREATION":"LONG-FORM CREATION"};
-   setPosts(current=>[post,...current]);setTitle("");setDescription("");setDuration("");setImageUrl("");setFileName("");setComposer(false);setMode("Discover");setFormat("all");setMedium("All");
- }
- return <div className="app">
-  <aside className="sidebar">
-   <a className="brand" href="#"><span className="brand-icon">c.</span><span>creart</span></a>
-   <div className="side-label">YOUR SPACE</div>
-   <nav className="nav">
-    <button className="nav-active"><Home/>Home feed</button>
-    <button onClick={()=>setMode("Discover")}><Compass/>Discover</button>
-    <button><MessageCircle/>Messages <i>3</i></button>
-    <button><UserRound/>My profile</button>
-   </nav>
-   <div className="side-label gap-label">EXPLORE BY MEDIUM</div>
-   <div className="side-links">{media.map(m=><button key={m} onClick={()=>setMedium(medium===m?"All":m)} className={medium===m?"side-selected":""}><span className={`dot ${m.toLowerCase()}`}/>{m}</button>)}</div>
-   <div className="sidebar-bottom"><div className="side-promo"><Sparkles/><b>Your creativity deserves a stage.</b><p>Share what you're making. Find your people.</p><button onClick={()=>setComposer(true)}>Create something <Plus size={14}/></button></div><div className="user-mini"><span className="avatar you">YO</span><div><b>Your profile</b><small>@yourcreativehandle</small></div><MoreHorizontal/></div></div>
-  </aside>
-  <main className="main">
-   <header className="topbar"><div className="mobile-brand"><span className="brand-icon">c.</span> creart</div><div className="search"><Search/><input value={query} onChange={e=>setQuery(e.target.value)} placeholder="Search creators, art, music and ideas..."/></div><button className="bell"><Bell/></button><span className="avatar you">YO</span></header>
-   <div className="page">
-    <section className="feed">
-     <div className="welcome"><div><div className="eyebrow">YOUR CREATIVE UNIVERSE</div><h1>Make room for <em>imagination.</em></h1><p>Quick sparks, complete works and everything in between.</p></div><button className="gold-button" onClick={()=>setComposer(true)}><Plus/> Create post</button></div>
-     <div className="mode-tabs">{modes.map(m=><button key={m} className={mode===m?"mode-active":""} onClick={()=>setMode(m)}>{m==="Discover"?<Sparkles/>:m==="Explore"?<BookOpen/>:<UserRound/>}{m}</button>)}</div>
-     <div className="format-row"><div><b>Browse creations</b><small>Choose how you want to experience creativity.</small></div><div className="format-switch"><button className={format==="all"?"selected":""} onClick={()=>setFormat("all")}>All formats</button><button className={format==="short"?"selected":""} onClick={()=>setFormat("short")}><Play/> Short-form</button><button className={format==="long"?"selected":""} onClick={()=>setFormat("long")}><BookOpen/> Long-form</button></div></div>
-     <div className="medium-tabs">{(["All",...media] as const).map(m=><button key={m} onClick={()=>setMedium(m)} className={medium===m?"medium-active":""}>{m}</button>)}</div>
-     <div className="feed-note">{format==="short"?"Quick ideas, snippets and creative moments.":format==="long"?"Complete works, collections and deeper creative journeys.":"A mix of quick sparks and complete creative works."}</div>
-     <div className="posts">{visible.map(p=><article className="post" key={p.id}>
-      <div className="post-head"><span className="avatar" style={{background:p.id%2?"#986d59":"#596e78"}}>{p.initials}</span><div className="author"><b>{p.name} <em>✦</em></b><small>{p.handle} · {p.time}</small></div><span className={`format-badge ${p.format}`}>{p.format==="short"?<Play/>:<BookOpen/>}{p.format}-form</span><button className="more"><MoreHorizontal/></button></div>
-      <div className="post-copy"><h2>{p.title}</h2><p>{p.description}</p></div>
-      <div className={`media ${p.format}`}><img src={p.image} alt={`${p.medium} creation by ${p.name}`} loading="lazy"/><span className="media-tag">{p.tag}</span>{p.duration&&<span className="duration"><Clock3/> {p.duration}</span>}{p.medium==="Music"||p.medium==="Video"?<button className="play-button" aria-label="Play preview"><Play fill="currentColor"/></button>:null}</div>
-      <div className="post-actions"><div><button className={liked.includes(p.id)?"liked":""} onClick={()=>toggle(setLiked,p.id)}><Heart fill={liked.includes(p.id)?"currentColor":"none"}/>{p.likes+(liked.includes(p.id)?1:0)}</button><button><MessageCircle/>{p.comments}</button><button><Send/></button></div><button className={saved.includes(p.id)?"saved":""} onClick={()=>toggle(setSaved,p.id)}><Bookmark fill={saved.includes(p.id)?"currentColor":"none"}/></button></div>
-      <div className="post-foot"><b>{p.likes+(liked.includes(p.id)?1:0)} appreciations</b><span>{p.medium} · {p.format}-form</span></div>
-     </article>)}{visible.length===0&&<div className="empty"><Search/><b>No creations found</b><span>Try changing your filters or search terms.</span></div>}</div>
-    </section>
-    <aside className="right-rail"><div className="prompt-card"><small><Sparkles/> CREATIVE PROMPT</small><h3>Make something that feels like <em>home.</em></h3><p>A colour, a sound, a memory — interpret it in your own medium.</p><button onClick={()=>{setTitle("Something that feels like home");setDescription("My interpretation of a place, sound or memory that feels like home.");setComposer(true)}}>Take the prompt ↗</button></div><section className="rail-section"><div className="rail-title"><b>Creators to know</b><a>See all</a></div>{[["AK","Aarav Kapoor","Illustrator · Mumbai"],["JL","Jules Laurent","Music producer · Paris"],["SR","Sara Roy","Photographer · Kolkata"]].map(([i,n,d])=><div className="creator" key={n}><span className="avatar">{i}</span><div><b>{n}</b><small>{d}</small></div><button>Follow</button></div>)}</section><section className="rail-section circles"><div className="rail-title"><b>Creative circles</b><a>Explore</a></div>{[["◈","Art & illustration","2.4k creators"],["♫","Independent music","1.8k creators"],["▧","Frames & stories","960 creators"]].map(([i,n,d])=><div className="circle" key={n}><span>{i}</span><div><b>{n}</b><small>{d}</small></div></div>)}</section><footer>About · Community guidelines · Privacy<br/>© 2026 Creart</footer></aside>
-   </div>
-  </main>
-  {composer&&<div className="backdrop" onClick={()=>setComposer(false)}><div className="composer" onClick={e=>e.stopPropagation()}><div className="composer-head"><div><small className="eyebrow">CREATOR STUDIO</small><h2>Publish your creation</h2><p>Every format has a place on Creart.</p></div><button onClick={()=>setComposer(false)}><X/></button></div>
-   <label>Creative medium</label><select value={newMedium} onChange={e=>setNewMedium(e.target.value as Medium)}>{media.map(m=><option key={m}>{m}</option>)}</select>
-   <label>Choose a format</label><div className="format-choice"><button className={newFormat==="short"?"choice-active":""} onClick={()=>setNewFormat("short")}><Play/><b>Short-form</b><small>Snippets, sketches and quick ideas</small></button><button className={newFormat==="long"?"choice-active":""} onClick={()=>setNewFormat("long")}><BookOpen/><b>Long-form</b><small>Complete works, essays and collections</small></button></div>
-   <label>Title</label><input className="text-input" value={title} onChange={e=>setTitle(e.target.value)} placeholder="Give your creation a title"/>
-   <label>Description</label><textarea rows={3} value={description} onChange={e=>setDescription(e.target.value)} placeholder="Tell the community about your work..."/>
-   <label>{newFormat==="short"?"Duration (optional)":"Reading / viewing / listening time (optional)"}</label><input className="text-input" value={duration} onChange={e=>setDuration(e.target.value)} placeholder={newFormat==="short"?"e.g. 0:45":"e.g. 18 min read"}/>
-   <input ref={fileRef} hidden type="file" accept="image/*,audio/*,video/*" onChange={e=>{const f=e.target.files?.[0];if(f){setImageUrl(URL.createObjectURL(f));setFileName(f.name)}}}/>
-   <button className="upload" onClick={()=>fileRef.current?.click()}><ImagePlus/><b>{fileName||"Choose media from your device"}</b><small>Image, audio or video · local preview in this prototype</small></button>
-   {imageUrl&&<div className="file-preview"><span>{fileName}</span><button onClick={()=>{URL.revokeObjectURL(imageUrl);setImageUrl("");setFileName("")}}>Remove</button></div>}
-   <div className="composer-actions"><span>Be original. Be you.</span><button className="gold-button" disabled={!title.trim()||!description.trim()||!imageUrl} onClick={publish}>Publish creation <Send/></button></div>
-  </div></div>}
- </div>
+  const fileRef = useRef<HTMLInputElement>(null)
+
+  const visiblePosts = useMemo(() => posts.filter(post => {
+    const matchesForm =
+      activeForm === 'All forms' || post.form === activeForm
+
+    const matchesLength =
+      length === 'All lengths' || post.length === length
+
+    const matchesTab =
+      tab !== 'Following' || post.following
+
+    const term = search.toLowerCase().trim()
+
+    const matchesSearch =
+      !term ||
+      [
+        post.title,
+        post.creator,
+        post.handle,
+        post.description,
+        post.form,
+        ...post.tags,
+      ].join(' ').toLowerCase().includes(term)
+
+    return matchesForm && matchesLength && matchesTab && matchesSearch
+  }), [posts, activeForm, length, tab, search])
+
+  function toggle(
+    id: number,
+    list: number[],
+    setter: (value: number[]) => void
+  ) {
+    setter(
+      list.includes(id)
+        ? list.filter(x => x !== id)
+        : [...list, id]
+    )
+  }
+
+  function publish() {
+    if (!title.trim()) return
+
+    const newPost: Post = {
+      id: Date.now(),
+      creator: 'You',
+      handle: '@yourstudio',
+      form,
+      title: title.trim(),
+      description: description.trim() || formCopy[form].prompt,
+      length: workLength,
+      time: workType || (
+        workLength === 'Short-form' ? 'New work' : 'Full work'
+      ),
+      image: preview || 'https://images.unsplash.com/photo-1455390582262-044c593a2770?auto=format&fit=crop&w=1200&q=85',
+      likes: 0,
+      tags: [form.toLowerCase()],
+    }
+
+    setPosts(current => [newPost, ...current])
+    setActiveForm(form)
+    setTab('Discover')
+    setLength('All lengths')
+    setStudioOpen(false)
+
+    setTitle('')
+    setDescription('')
+    setWorkType('')
+    setFileName('')
+    setPreview('')
+  }
+
+  const activeDescription =
+    activeForm === 'All forms'
+      ? 'A living collection of ideas, experiments and finished work.'
+      : formCopy[activeForm].prompt
+
+  return (
+    <div className="app-shell">
+
+      {/* Sidebar */}
+
+      <aside className={`sidebar ${mobileMenu ? 'sidebar-open' : ''}`}>
+        <a
+          className="brand"
+          href="#"
+          onClick={() => {
+            setActiveForm('All forms')
+            setTab('Discover')
+          }}
+        >
+          <span className="brand-mark">
+            <Sparkles size={19} />
+          </span>
+          <span>creart<span className="brand-period">.</span></span>
+        </a>
+
+        <div className="side-label">YOUR SPACE</div>
+
+        <button
+          className={`nav-link ${tab === 'Discover' ? 'selected' : ''}`}
+          onClick={() => setTab('Discover')}
+        >
+          <Compass size={17} /> Discover
+        </button>
+
+        <button
+          className={`nav-link ${tab === 'Explore' ? 'selected' : ''}`}
+          onClick={() => setTab('Explore')}
+        >
+          <BookOpen size={17} /> Explore
+        </button>
+
+        <button
+          className={`nav-link ${tab === 'Following' ? 'selected' : ''}`}
+          onClick={() => setTab('Following')}
+        >
+          <Heart size={17} /> Following
+        </button>
+
+        <div className="side-label forms-label">
+          EXPLORE BY ART FORM
+        </div>
+
+        <div className="form-nav">
+          {forms.map(item => {
+            const Icon = item.icon
+
+            return (
+              <button
+                key={item.name}
+                className={`form-link ${activeForm === item.name ? 'active' : ''}`}
+                onClick={() => {
+                  setActiveForm(item.name)
+                  setMobileMenu(false)
+                }}
+              >
+                <Icon size={16} />
+                <span>{item.name}</span>
+                {item.name === activeForm && (
+                  <span className="active-dot" />
+                )}
+              </button>
+            )
+          })}
+        </div>
+
+        <div className="sidebar-bottom">
+          <div className="mini-profile">
+            <div className="avatar avatar-you">Y</div>
+            <div>
+              <strong>Your studio</strong>
+              <span>@yourstudio</span>
+            </div>
+            <ChevronDown size={15} />
+          </div>
+
+          <button
+            className="studio-side"
+            onClick={() => setStudioOpen(true)}
+          >
+            <Plus size={17} /> Create something
+          </button>
+        </div>
+      </aside>
+
+      {/* Main area */}
+
+      <main className="main-area">
+        <header className="topbar">
+          <button
+            className="icon-btn mobile-toggle"
+            onClick={() => setMobileMenu(!mobileMenu)}
+          >
+            <Menu size={20} />
+          </button>
+
+          <div className="breadcrumb">
+            CREATIVE COMMUNITY
+            <span>/</span>
+            <b>{activeForm.toUpperCase()}</b>
+          </div>
+
+          <div className="top-actions">
+            <label className="searchbox">
+              <Search size={16} />
+              <input
+                value={search}
+                onChange={e => setSearch(e.target.value)}
+                placeholder="Search creators and works"
+              />
+            </label>
+
+            <button
+              className="create-button"
+              onClick={() => setStudioOpen(true)}
+            >
+              <Plus size={16} /> Create
+            </button>
+
+            <div className="avatar avatar-you top-avatar">Y</div>
+          </div>
+        </header>
+
+        <section className="content">
+          <div className="welcome-row">
+            <div>
+              <div className="eyebrow">
+                <span className="eyebrow-line" />
+                THE CREATIVE COMMONS
+              </div>
+
+              <h1>
+                {activeForm === 'All forms' ? (
+                  <>A home for<br /><em>every kind</em> of art.</>
+                ) : (
+                  <>{activeForm}<br /><em>in every form.</em></>
+                )}
+              </h1>
+
+              <p className="intro">{activeDescription}</p>
+            </div>
+
+            <div className="welcome-note">
+              <Sparkles size={17} />
+              <span>Good work deserves<br />to be discovered.</span>
+            </div>
+          </div>
+
+          {/* Art-form filters */}
+
+          <div className="form-chips">
+            {forms.map(item => (
+              <button
+                key={item.name}
+                className={`form-chip ${activeForm === item.name ? 'chip-active' : ''}`}
+                onClick={() => setActiveForm(item.name)}
+              >
+                {item.name}
+              </button>
+            ))}
+          </div>
+
+          {/* Feed controls */}
+
+          <div className="feed-toolbar">
+            <div className="tabs">
+              {(['Discover', 'Explore', 'Following'] as const).map(t => (
+                <button
+                  key={t}
+                  className={tab === t ? 'tab-active' : ''}
+                  onClick={() => setTab(t)}
+                >
+                  {t}
+                </button>
+              ))}
+            </div>
+
+            <div className="length-select">
+              <SlidersHorizontal size={15} />
+              <select
+                value={length}
+                onChange={e =>
+                  setLength(e.target.value as 'All lengths' | WorkLength)
+                }
+              >
+                <option>All lengths</option>
+                <option>Short-form</option>
+                <option>Long-form</option>
+              </select>
+            </div>
+          </div>
+
+          {/* Feed */}
+
+          <div className="section-heading">
+            <div>
+              <h2>
+                {tab === 'Following'
+                  ? 'From your circle'
+                  : tab === 'Explore'
+                    ? 'Complete works & collections'
+                    : 'Works worth a closer look'}
+              </h2>
+
+              <p>
+                {visiblePosts.length} creative
+                {visiblePosts.length === 1 ? ' work' : ' works'}
+                {' '}· across disciplines
+              </p>
+            </div>
+
+            <span className="sort-note">
+              <Sparkles size={14} /> Curated discovery
+            </span>
+          </div>
+
+          {visiblePosts.length ? (
+            <div className="work-grid">
+              {visiblePosts.map(post => (
+                <article className="work-card" key={post.id}>
+                  <div className="work-image-wrap">
+                    <img
+                      src={post.image}
+                      alt={post.title}
+                      className="work-image"
+                    />
+
+                    <span className="form-tag">{post.form}</span>
+                    <span className="length-tag">{post.length}</span>
+
+                    <button
+                      className={`save-btn ${saved.includes(post.id) ? 'is-saved' : ''}`}
+                      aria-label="Save work"
+                      onClick={() => toggle(post.id, saved, setSaved)}
+                    >
+                      <Bookmark
+                        size={16}
+                        fill={saved.includes(post.id) ? 'currentColor' : 'none'}
+                      />
+                    </button>
+                  </div>
+
+                  <div className="work-info">
+                    <div className="creator-line">
+                      <div className="avatar avatar-small">
+                        {post.creator.split(' ').map(x => x[0]).join('')}
+                      </div>
+
+                      <div>
+                        <strong>{post.creator}</strong>
+                        <span>{post.handle}</span>
+                      </div>
+                    </div>
+
+                    <h3>{post.title}</h3>
+                    <p>{post.description}</p>
+
+                    <div className="work-meta">
+                      <span>{post.time}</span>
+                      <span className="meta-dot" />
+                      <span>{post.tags.map(t => `#${t}`).join('  ')}</span>
+                    </div>
+
+                    <div className="card-footer">
+                      <button
+                        className={`like-btn ${liked.includes(post.id) ? 'liked' : ''}`}
+                        onClick={() => toggle(post.id, liked, setLiked)}
+                      >
+                        <Heart
+                          size={16}
+                          fill={liked.includes(post.id) ? 'currentColor' : 'none'}
+                        />
+                        {post.likes + (liked.includes(post.id) ? 1 : 0)}
+                      </button>
+
+                      <button
+                        className="view-work"
+                        onClick={() =>
+                          alert(`Opening "${post.title}" — full work viewing will be connected in a later build.`)
+                        }
+                      >
+                        View work <span>↗</span>
+                      </button>
+                    </div>
+                  </div>
+                </article>
+              ))}
+            </div>
+          ) : (
+            <div className="empty-state">
+              <Sparkles size={26} />
+              <h3>No works found yet</h3>
+              <p>
+                Try another art form or search term, or be the first to publish
+                something here.
+              </p>
+              <button
+                className="create-button"
+                onClick={() => setStudioOpen(true)}
+              >
+                <Plus size={16} /> Publish a work
+              </button>
+            </div>
+          )}
+        </section>
+      </main>
+
+      {/* Discovery rail */}
+
+      <aside className="right-rail">
+        <div className="rail-top">
+          <span>CREATOR NOTES</span>
+          <button className="icon-btn">
+            <SlidersHorizontal size={16} />
+          </button>
+        </div>
+
+        <div className="rail-feature">
+          <div className="rail-feature-image">
+            <img
+              src="https://images.unsplash.com/photo-1513364776144-60967b0f800f?auto=format&fit=crop&w=700&q=85"
+              alt="Artist's workspace"
+            />
+          </div>
+
+          <div className="rail-kicker">THIS WEEK'S PROMPT</div>
+          <h3>Make something<br /><em>from memory.</em></h3>
+          <p>
+            Use a place, a sound or a feeling as the starting point.
+            Any medium. Any scale.
+          </p>
+
+          <button
+            onClick={() => {
+              setDescription('A work made from a memory.')
+              setStudioOpen(true)
+            }}
+          >
+            Respond to prompt <span>↗</span>
+          </button>
+        </div>
+
+        <div className="rail-section">
+          <div className="rail-heading">
+            <h3>Across disciplines</h3>
+            <span>01 — 08</span>
+          </div>
+
+          <p>Creart is a meeting place for different ways of making.</p>
+
+          <div className="discipline-list">
+            {forms.slice(1, 6).map((f, i) => {
+              const Icon = f.icon
+
+              return (
+                <button
+                  key={f.name}
+                  onClick={() => setActiveForm(f.name)}
+                >
+                  <span className="discipline-icon">
+                    <Icon size={15} />
+                  </span>
+                  <span>{f.name}</span>
+                  <span className="discipline-index">0{i + 1}</span>
+                </button>
+              )
+            })}
+          </div>
+        </div>
+
+        <div className="rail-footer">
+          <span>CREATE. EXPRESS. CONNECT.</span>
+          <p>Make room for what moves you.</p>
+        </div>
+      </aside>
+
+      {/* Creator Studio */}
+
+      {studioOpen && (
+        <div
+          className="modal-backdrop"
+          onMouseDown={e => {
+            if (e.target === e.currentTarget) setStudioOpen(false)
+          }}
+        >
+          <div className="studio-modal">
+            <div className="modal-head">
+              <div>
+                <div className="eyebrow">YOUR CREATIVE SPACE</div>
+                <h2>Publish a work<span>.</span></h2>
+              </div>
+
+              <button
+                className="icon-btn"
+                onClick={() => setStudioOpen(false)}
+              >
+                <X size={20} />
+              </button>
+            </div>
+
+            <p className="modal-intro">
+              Choose your discipline first. Creart makes room for different
+              kinds of creative work.
+            </p>
+
+            <label className="field-label">ART FORM</label>
+
+            <div className="studio-form-grid">
+              {forms.slice(1).map(item => {
+                const Icon = item.icon
+
+                return (
+                  <button
+                    key={item.name}
+                    className={`studio-form-option ${form === item.name ? 'chosen' : ''}`}
+                    onClick={() => setForm(item.name)}
+                  >
+                    <Icon size={17} />
+                    <span>{item.name}</span>
+                    {form === item.name && <Check size={15} />}
+                  </button>
+                )
+              })}
+            </div>
+
+            <label className="field-label">WORK FORMAT</label>
+
+            <div className="length-options">
+              <button
+                className={workLength === 'Short-form' ? 'chosen' : ''}
+                onClick={() => setWorkLength('Short-form')}
+              >
+                <Video size={17} />
+                <span>
+                  <b>Short-form</b>
+                  <small>Sketch, snippet, clip, excerpt</small>
+                </span>
+              </button>
+
+              <button
+                className={workLength === 'Long-form' ? 'chosen' : ''}
+                onClick={() => setWorkLength('Long-form')}
+              >
+                <BookOpen size={17} />
+                <span>
+                  <b>Long-form</b>
+                  <small>Complete work, series, collection</small>
+                </span>
+              </button>
+            </div>
+
+            <div className="field-help">{formCopy[form].formats}</div>
+
+            <label className="field-label" htmlFor="work-title">
+              TITLE
+            </label>
+
+            <input
+              id="work-title"
+              className="text-field"
+              value={title}
+              onChange={e => setTitle(e.target.value)}
+              placeholder="Give your work a title"
+            />
+
+            <label className="field-label" htmlFor="work-description">
+              DESCRIPTION
+            </label>
+
+            <textarea
+              id="work-description"
+              className="text-field textarea"
+              value={description}
+              onChange={e => setDescription(e.target.value)}
+              placeholder={formCopy[form].prompt}
+            />
+
+            <label className="field-label" htmlFor="work-type">
+              FORMAT DETAIL <span>(optional)</span>
+            </label>
+
+            <input
+              id="work-type"
+              className="text-field"
+              value={workType}
+              onChange={e => setWorkType(e.target.value)}
+              placeholder="e.g. Oil on canvas · 3 min track · 12-page essay"
+            />
+
+            <label className="field-label">
+              COVER / PREVIEW IMAGE <span>(prototype upload)</span>
+            </label>
+
+            <input
+              ref={fileRef}
+              type="file"
+              accept="image/*"
+              hidden
+              onChange={e => {
+                const file = e.target.files?.[0]
+
+                if (file) {
+                  setFileName(file.name)
+                  setPreview(URL.createObjectURL(file))
+                }
+              }}
+            />
+
+            <button
+              className="upload-area"
+              onClick={() => fileRef.current?.click()}
+            >
+              {preview ? (
+                <img src={preview} alt="Preview" />
+              ) : (
+                <>
+                  <Image size={22} />
+                  <b>{fileName || 'Choose a cover image'}</b>
+                  <span>
+                    For audio, video and writing, use an image as the work's
+                    cover in this prototype.
+                  </span>
+                </>
+              )}
+            </button>
+
+            <div className="modal-actions">
+              <button
+                className="cancel-btn"
+                onClick={() => setStudioOpen(false)}
+              >
+                Cancel
+              </button>
+
+              <button
+                className="publish-btn"
+                disabled={!title.trim()}
+                onClick={publish}
+              >
+                <Send size={15} /> Publish work
+              </button>
+            </div>
+
+            <p className="prototype-note">
+              Prototype note: publishing is local to this browser session.
+              Accounts, permanent uploads and full media playback will be
+              added with the backend.
+            </p>
+          </div>
+        </div>
+      )}
+    </div>
+  )
 }
+
+export default App
