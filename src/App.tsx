@@ -1,5 +1,5 @@
 
-import { useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import {
   Aperture, AudioLines, BookOpen, Bookmark, Camera, Check, ChevronDown,
   Clapperboard, Compass, Feather, Heart, Image, LayoutGrid, Menu,
@@ -203,9 +203,32 @@ function App() {
   const [tab, setTab] = useState<'Discover' | 'Explore' | 'Following'>('Discover')
   const [length, setLength] = useState<'All lengths' | WorkLength>('All lengths')
   const [search, setSearch] = useState('')
-  const [liked, setLiked] = useState<number[]>([])
-  const [saved, setSaved] = useState<number[]>([])
-  const [posts, setPosts] = useState(initialPosts)
+
+  const [liked, setLiked] = useState<number[]>(() => {
+    try {
+      return JSON.parse(localStorage.getItem('creart-liked') || '[]') as number[]
+    } catch {
+      return []
+    }
+  })
+
+  const [saved, setSaved] = useState<number[]>(() => {
+    try {
+      return JSON.parse(localStorage.getItem('creart-saved') || '[]') as number[]
+    } catch {
+      return []
+    }
+  })
+
+  const [posts, setPosts] = useState<Post[]>(() => {
+    try {
+      const stored = localStorage.getItem('creart-posts')
+      return stored ? JSON.parse(stored) as Post[] : initialPosts
+    } catch {
+      return initialPosts
+    }
+  })
+
   const [studioOpen, setStudioOpen] = useState(false)
   const [mobileMenu, setMobileMenu] = useState(false)
 
@@ -219,6 +242,18 @@ function App() {
 
   const fileRef = useRef<HTMLInputElement>(null)
 
+  useEffect(() => {
+    localStorage.setItem('creart-posts', JSON.stringify(posts))
+  }, [posts])
+
+  useEffect(() => {
+    localStorage.setItem('creart-liked', JSON.stringify(liked))
+  }, [liked])
+
+  useEffect(() => {
+    localStorage.setItem('creart-saved', JSON.stringify(saved))
+  }, [saved])
+
   const visiblePosts = useMemo(() => posts.filter(post => {
     const matchesForm =
       activeForm === 'All forms' || post.form === activeForm
@@ -227,7 +262,11 @@ function App() {
       length === 'All lengths' || post.length === length
 
     const matchesTab =
-      tab !== 'Following' || post.following
+      tab === 'Following'
+        ? Boolean(post.following)
+        : tab === 'Explore'
+          ? post.length === 'Long-form'
+          : true
 
     const term = search.toLowerCase().trim()
 
@@ -287,6 +326,10 @@ function App() {
     setWorkType('')
     setFileName('')
     setPreview('')
+
+    if (fileRef.current) {
+      fileRef.current.value = ''
+    }
   }
 
   const activeDescription =
@@ -296,9 +339,6 @@ function App() {
 
   return (
     <div className="app-shell">
-
-      {/* Sidebar */}
-
       <aside className={`sidebar ${mobileMenu ? 'sidebar-open' : ''}`}>
         <a
           className="brand"
@@ -356,9 +396,7 @@ function App() {
               >
                 <Icon size={16} />
                 <span>{item.name}</span>
-                {item.name === activeForm && (
-                  <span className="active-dot" />
-                )}
+                {item.name === activeForm && <span className="active-dot" />}
               </button>
             )
           })}
@@ -382,8 +420,6 @@ function App() {
           </button>
         </div>
       </aside>
-
-      {/* Main area */}
 
       <main className="main-area">
         <header className="topbar">
@@ -446,8 +482,6 @@ function App() {
             </div>
           </div>
 
-          {/* Art-form filters */}
-
           <div className="form-chips">
             {forms.map(item => (
               <button
@@ -459,8 +493,6 @@ function App() {
               </button>
             ))}
           </div>
-
-          {/* Feed controls */}
 
           <div className="feed-toolbar">
             <div className="tabs">
@@ -489,8 +521,6 @@ function App() {
               </select>
             </div>
           </div>
-
-          {/* Feed */}
 
           <div className="section-heading">
             <div>
@@ -605,8 +635,6 @@ function App() {
         </section>
       </main>
 
-      {/* Discovery rail */}
-
       <aside className="right-rail">
         <div className="rail-top">
           <span>CREATOR NOTES</span>
@@ -673,8 +701,6 @@ function App() {
           <p>Make room for what moves you.</p>
         </div>
       </aside>
-
-      {/* Creator Studio */}
 
       {studioOpen && (
         <div
@@ -842,9 +868,9 @@ function App() {
             </div>
 
             <p className="prototype-note">
-              Prototype note: publishing is local to this browser session.
-              Accounts, permanent uploads and full media playback will be
-              added with the backend.
+              Prototype note: posts, likes and bookmarks are saved in this browser.
+              They are not synced across devices or users. Permanent media
+              storage and accounts require a backend.
             </p>
           </div>
         </div>
