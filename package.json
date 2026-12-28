@@ -4,11 +4,13 @@
   "version": "0.3.0",
   "private": true,
   "type": "module",
-  "description": "Creart — a creative social platform for artists, musicians, photographers, filmmakers, writers, designers and creators.",
+  "description": "Creart — Create. Express. Connect. A creative social platform for artists, musicians, photographers, filmmakers, writers, designers and creators.",
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "typecheck": "tsc -b --pretty",
+    "clean": "rm -rf dist"
   },
   "dependencies": {
     "lucide-react": "^0.468.0",
