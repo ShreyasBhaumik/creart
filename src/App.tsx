@@ -6,6 +6,7 @@ import {
   Music2, Palette, Plus, Search, Send, SlidersHorizontal, Sparkles,
   Video, X
 } from 'lucide-react'
+import './facebook-overrides.css'
 
 type ArtForm =
   | 'All forms'
@@ -416,7 +417,7 @@ function App() {
             className="studio-side"
             onClick={() => setStudioOpen(true)}
           >
-            <Plus size={17} /> Create something
+            <Plus size={17} /> Create a post
           </button>
         </div>
       </aside>
@@ -431,7 +432,7 @@ function App() {
           </button>
 
           <div className="breadcrumb">
-            CREATIVE COMMUNITY
+            CREART COMMUNITY
             <span>/</span>
             <b>{activeForm.toUpperCase()}</b>
           </div>
@@ -462,12 +463,12 @@ function App() {
             <div>
               <div className="eyebrow">
                 <span className="eyebrow-line" />
-                THE CREATIVE COMMONS
+                YOUR CREATIVE COMMUNITY
               </div>
 
               <h1>
                 {activeForm === 'All forms' ? (
-                  <>A home for<br /><em>every kind</em> of art.</>
+                  <>Your creative<br /><em>community.</em></>
                 ) : (
                   <>{activeForm}<br /><em>in every form.</em></>
                 )}
@@ -478,7 +479,7 @@ function App() {
 
             <div className="welcome-note">
               <Sparkles size={17} />
-              <span>Good work deserves<br />to be discovered.</span>
+              <span>Share what you are making.<br />Find your people.</span>
             </div>
           </div>
 
@@ -529,7 +530,7 @@ function App() {
                   ? 'From your circle'
                   : tab === 'Explore'
                     ? 'Complete works & collections'
-                    : 'Works worth a closer look'}
+                    : 'Your feed'}
               </h2>
 
               <p>
@@ -540,12 +541,12 @@ function App() {
             </div>
 
             <span className="sort-note">
-              <Sparkles size={14} /> Curated discovery
+              <Sparkles size={14} /> CREART FEED
             </span>
           </div>
 
           {visiblePosts.length ? (
-            <div className="work-grid">
+            <div className="work-grid social-feed">
               {visiblePosts.map(post => (
                 <article className="work-card" key={post.id}>
                   <div className="work-image-wrap">
@@ -560,7 +561,7 @@ function App() {
 
                     <button
                       className={`save-btn ${saved.includes(post.id) ? 'is-saved' : ''}`}
-                      aria-label="Save work"
+                      aria-label={saved.includes(post.id) ? "Remove saved work" : "Save work"}
                       onClick={() => toggle(post.id, saved, setSaved)}
                     >
                       <Bookmark
@@ -628,7 +629,7 @@ function App() {
                 className="create-button"
                 onClick={() => setStudioOpen(true)}
               >
-                <Plus size={16} /> Publish a work
+                <Plus size={16} /> Create a post
               </button>
             </div>
           )}
@@ -637,7 +638,7 @@ function App() {
 
       <aside className="right-rail">
         <div className="rail-top">
-          <span>CREATOR NOTES</span>
+          <span>DISCOVER</span>
           <button className="icon-btn">
             <SlidersHorizontal size={16} />
           </button>
@@ -664,7 +665,7 @@ function App() {
               setStudioOpen(true)
             }}
           >
-            Respond to prompt <span>↗</span>
+            Try this prompt <span>↗</span>
           </button>
         </div>
 
@@ -712,8 +713,8 @@ function App() {
           <div className="studio-modal">
             <div className="modal-head">
               <div>
-                <div className="eyebrow">YOUR CREATIVE SPACE</div>
-                <h2>Publish a work<span>.</span></h2>
+                <div className="eyebrow">CREATE A POST</div>
+                <h2>Create a post<span>.</span></h2>
               </div>
 
               <button
@@ -863,7 +864,7 @@ function App() {
                 disabled={!title.trim()}
                 onClick={publish}
               >
-                <Send size={15} /> Publish work
+                <Send size={15} /> Post
               </button>
             </div>
 
