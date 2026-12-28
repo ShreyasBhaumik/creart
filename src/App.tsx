@@ -1,11 +1,31 @@
 
 import { useEffect, useMemo, useRef, useState } from 'react'
 import {
-  Aperture, AudioLines, BookOpen, Bookmark, Camera, Check, ChevronDown,
-  Clapperboard, Compass, Feather, Heart, Image, LayoutGrid, Menu,
-  Music2, Palette, Plus, Search, Send, SlidersHorizontal, Sparkles,
-  Video, X
+  Aperture,
+  AudioLines,
+  BookOpen,
+  Bookmark,
+  Camera,
+  Check,
+  ChevronDown,
+  Clapperboard,
+  Compass,
+  Feather,
+  Heart,
+  Image,
+  LayoutGrid,
+  Menu,
+  Music2,
+  Palette,
+  Plus,
+  Search,
+  Send,
+  SlidersHorizontal,
+  Sparkles,
+  Video,
+  X
 } from 'lucide-react'
+
 import './facebook-overrides.css'
 
 type ArtForm =
@@ -49,7 +69,7 @@ const forms: {
   { name: 'Writing', icon: Feather, note: 'Fiction, poetry, essays' },
   { name: 'Design', icon: Aperture, note: 'Graphic, product, fashion, UI' },
   { name: 'Dance & performance', icon: AudioLines, note: 'Movement, theatre, live work' },
-  { name: 'Craft', icon: Image, note: 'Ceramics, textiles, handmade' },
+  { name: 'Craft', icon: Image, note: 'Ceramics, textiles, handmade' }
 ]
 
 const initialPosts: Post[] = [
@@ -65,7 +85,7 @@ const initialPosts: Post[] = [
     image: 'https://images.unsplash.com/photo-1541961017774-22349e4a1262?auto=format&fit=crop&w=1200&q=85',
     likes: 248,
     tags: ['painting', 'process'],
-    following: true,
+    following: true
   },
   {
     id: 2,
@@ -78,7 +98,7 @@ const initialPosts: Post[] = [
     time: '0:40',
     image: 'https://images.unsplash.com/photo-1510915361894-db8b60106cb1?auto=format&fit=crop&w=1200&q=85',
     likes: 186,
-    tags: ['piano', 'ambient'],
+    tags: ['piano', 'ambient']
   },
   {
     id: 3,
@@ -92,7 +112,7 @@ const initialPosts: Post[] = [
     image: 'https://images.unsplash.com/photo-1519608487953-e999c86e7455?auto=format&fit=crop&w=1200&q=85',
     likes: 392,
     tags: ['street', 'kolkata'],
-    following: true,
+    following: true
   },
   {
     id: 4,
@@ -105,7 +125,7 @@ const initialPosts: Post[] = [
     time: '1:24',
     image: 'https://images.unsplash.com/photo-1485846234645-a62644f84728?auto=format&fit=crop&w=1200&q=85',
     likes: 517,
-    tags: ['short film', 'documentary'],
+    tags: ['short film', 'documentary']
   },
   {
     id: 5,
@@ -118,7 +138,7 @@ const initialPosts: Post[] = [
     time: '6 min read',
     image: 'https://images.unsplash.com/photo-1455390582262-044c593a2770?auto=format&fit=crop&w=1200&q=85',
     likes: 129,
-    tags: ['fiction', 'literature'],
+    tags: ['fiction', 'literature']
   },
   {
     id: 6,
@@ -131,7 +151,7 @@ const initialPosts: Post[] = [
     time: '6 slides',
     image: 'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=1200&q=85',
     likes: 204,
-    tags: ['typography', 'graphic design'],
+    tags: ['typography', 'graphic design']
   },
   {
     id: 7,
@@ -144,7 +164,7 @@ const initialPosts: Post[] = [
     time: '0:58',
     image: 'https://images.unsplash.com/photo-1504609813442-a8924e83f76e?auto=format&fit=crop&w=1200&q=85',
     likes: 311,
-    tags: ['movement', 'contemporary'],
+    tags: ['movement', 'contemporary']
   },
   {
     id: 8,
@@ -157,8 +177,8 @@ const initialPosts: Post[] = [
     time: '9 objects',
     image: 'https://images.unsplash.com/photo-1578749556568-bc2c40e68b61?auto=format&fit=crop&w=1200&q=85',
     likes: 167,
-    tags: ['ceramics', 'process'],
-  },
+    tags: ['ceramics', 'process']
+  }
 ]
 
 const formCopy: Record<
@@ -167,36 +187,36 @@ const formCopy: Record<
 > = {
   'Visual art': {
     prompt: 'Share a painting, drawing, illustration, sculpture or art process.',
-    formats: 'Artwork · Series · Sketchbook · Process',
+    formats: 'Artwork · Series · Sketchbook · Process'
   },
   Music: {
     prompt: 'Share a song, composition, performance, demo or sound experiment.',
-    formats: 'Track · Album · Demo · Live session · Score',
+    formats: 'Track · Album · Demo · Live session · Score'
   },
   Photography: {
     prompt: 'Share a photograph, photo story, documentary series or contact sheet.',
-    formats: 'Single image · Photo essay · Series · Project',
+    formats: 'Single image · Photo essay · Series · Project'
   },
   'Film & video': {
     prompt: 'Share a film, animation, video essay, scene or behind-the-scenes work.',
-    formats: 'Clip · Short film · Feature · Series · Video essay',
+    formats: 'Clip · Short film · Feature · Series · Video essay'
   },
   Writing: {
     prompt: 'Share a poem, story, essay, chapter, script or literary collection.',
-    formats: 'Poem · Flash fiction · Story · Essay · Serial',
+    formats: 'Poem · Flash fiction · Story · Essay · Serial'
   },
   Design: {
     prompt: 'Share graphic, product, fashion, interaction or spatial design work.',
-    formats: 'Concept · Case study · Prototype · Collection',
+    formats: 'Concept · Case study · Prototype · Collection'
   },
   'Dance & performance': {
     prompt: 'Share choreography, rehearsal, theatre, movement or a live performance.',
-    formats: 'Performance clip · Choreography · Rehearsal · Full work',
+    formats: 'Performance clip · Choreography · Rehearsal · Full work'
   },
   Craft: {
     prompt: 'Share ceramics, textiles, jewellery, woodworking or other handmade work.',
-    formats: 'Object · Collection · Process · Tutorial',
-  },
+    formats: 'Object · Collection · Process · Tutorial'
+  }
 }
 
 function App() {
@@ -279,7 +299,7 @@ function App() {
         post.handle,
         post.description,
         post.form,
-        ...post.tags,
+        ...post.tags
       ].join(' ').toLowerCase().includes(term)
 
     return matchesForm && matchesLength && matchesTab && matchesSearch
@@ -313,7 +333,7 @@ function App() {
       ),
       image: preview || 'https://images.unsplash.com/photo-1455390582262-044c593a2770?auto=format&fit=crop&w=1200&q=85',
       likes: 0,
-      tags: [form.toLowerCase()],
+      tags: [form.toLowerCase()]
     }
 
     setPosts(current => [newPost, ...current])
@@ -427,6 +447,7 @@ function App() {
           <button
             className="icon-btn mobile-toggle"
             onClick={() => setMobileMenu(!mobileMenu)}
+            aria-label="Toggle navigation menu"
           >
             <Menu size={20} />
           </button>
@@ -444,6 +465,7 @@ function App() {
                 value={search}
                 onChange={e => setSearch(e.target.value)}
                 placeholder="Search creators and works"
+                aria-label="Search creators and works"
               />
             </label>
 
@@ -515,6 +537,7 @@ function App() {
                 onChange={e =>
                   setLength(e.target.value as 'All lengths' | WorkLength)
                 }
+                aria-label="Filter by work length"
               >
                 <option>All lengths</option>
                 <option>Short-form</option>
@@ -561,7 +584,7 @@ function App() {
 
                     <button
                       className={`save-btn ${saved.includes(post.id) ? 'is-saved' : ''}`}
-                      aria-label={saved.includes(post.id) ? "Remove saved work" : "Save work"}
+                      aria-label={saved.includes(post.id) ? 'Remove saved work' : 'Save work'}
                       onClick={() => toggle(post.id, saved, setSaved)}
                     >
                       <Bookmark
@@ -596,6 +619,7 @@ function App() {
                       <button
                         className={`like-btn ${liked.includes(post.id) ? 'liked' : ''}`}
                         onClick={() => toggle(post.id, liked, setLiked)}
+                        aria-label={liked.includes(post.id) ? 'Unlike work' : 'Like work'}
                       >
                         <Heart
                           size={16}
@@ -639,7 +663,7 @@ function App() {
       <aside className="right-rail">
         <div className="rail-top">
           <span>DISCOVER</span>
-          <button className="icon-btn">
+          <button className="icon-btn" aria-label="Discovery settings">
             <SlidersHorizontal size={16} />
           </button>
         </div>
@@ -720,6 +744,7 @@ function App() {
               <button
                 className="icon-btn"
                 onClick={() => setStudioOpen(false)}
+                aria-label="Close post composer"
               >
                 <X size={20} />
               </button>
@@ -834,11 +859,12 @@ function App() {
             />
 
             <button
+              type="button"
               className="upload-area"
               onClick={() => fileRef.current?.click()}
             >
               {preview ? (
-                <img src={preview} alt="Preview" />
+                <img src={preview} alt="Selected work preview" />
               ) : (
                 <>
                   <Image size={22} />
